@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .method-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px 0;
+    }
+
+    .method-button {
+      padding: 20px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    .method-button:hover {
+      border-color: #00D7A3;
+      background: #f8f8f8;
+    }
+
+    .method-button h3 {
+      margin: 0 0 10px 0;
+      color: #333;
+    }
+
+    .method-button p {
+      margin: 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .recommended {
+      background: #f0fdf4;
+      border-color: #00D7A3;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #00D7A3;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="method-selector">
+    <div class="method-button recommended" onclick="selectMethod('phone')">
+      <h3>Phone Number <span class="badge">Recommended</span></h3>
+      <p>Enter your registered phone number to receive an OTP code via SMS</p>
+    </div>
+
+    <div class="method-button" onclick="selectMethod('credentials')">
+      <h3>IMEI & Token</h3>
+      <p>I already have my IMEI and Token credentials</p>
+    </div>
+  </div>
+
+  <script>
+    function selectMethod(method) {
+      Homey.emit('method_selected', method);
+    }
+  </script>
+</body>
+</html>

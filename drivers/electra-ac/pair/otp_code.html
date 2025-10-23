@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .otp-form {
+      padding: 20px 0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 4px;
+      box-sizing: border-box;
+      font-family: monospace;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #00D7A3;
+    }
+
+    .help-text {
+      color: #666;
+      font-size: 14px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .error {
+      color: #ff0000;
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+      text-align: center;
+    }
+
+    .info-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .info-box .phone {
+      font-weight: bold;
+      color: #00D7A3;
+      font-size: 16px;
+    }
+
+    .info-box p {
+      margin: 8px 0 0 0;
+      color: #166534;
+      font-size: 14px;
+    }
+
+    .resend-link {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    .resend-link a {
+      color: #00D7A3;
+      text-decoration: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .resend-link a:hover {
+      text-decoration: underline;
+    }
+
+    .loading {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .custom-button {
+      width: 100%;
+      padding: 14px;
+      background-color: #00D7A3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+
+    .custom-button:hover:not(:disabled) {
+      background-color: #00c293;
+    }
+
+    .custom-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="otp-form">
+    <div class="info-box">
+      <div>📱 SMS sent to</div>
+      <div class="phone" id="phoneDisplay"></div>
+      <p>Enter the code you received</p>
+    </div>
+
+    <div class="form-group">
+      <label for="otp">OTP Code</label>
+      <input
+        type="text"
+        id="otp"
+        placeholder="0000"
+        pattern="[0-9]*"
+        maxlength="4"
+        inputmode="numeric"
+        autocomplete="off"
+      />
+      <div class="help-text">Enter the 4-digit code</div>
+      <div class="loading" id="loading">⏳ Verifying...</div>
+      <div class="error" id="error"></div>
+    </div>
+
+    <button id="verifyOtpBtn" class="custom-button" disabled>Verify Code</button>
+
+    <div class="resend-link">
+      <a onclick="resendOtp()">Didn't receive the code? Resend</a>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const otpInput = document.getElementById('otp');
+      const errorDiv = document.getElementById('error');
+      const loadingDiv = document.getElementById('loading');
+      const phoneDisplay = document.getElementById('phoneDisplay');
+      const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+      let phoneNumber = '';
+
+      // Get phone number from driver
+      Homey.emit('get_phone_number')
+        .then((phone) => {
+          phoneNumber = phone;
+          if (phoneNumber) {
+            phoneDisplay.textContent = phoneNumber;
+          } else {
+            errorDiv.textContent = 'No phone number found. Please go back and try again.';
+            errorDiv.style.display = 'block';
+          }
+        })
+        .catch(() => {
+          errorDiv.textContent = 'Error loading phone number. Please go back and try again.';
+          errorDiv.style.display = 'block';
+        });
+
+      // Only allow numbers and enable button when 4 digits entered
+      otpInput.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '');
+
+        if (this.value.length === 4) {
+          errorDiv.style.display = 'none';
+          verifyOtpBtn.disabled = false;
+        } else {
+          verifyOtpBtn.disabled = true;
+        }
+      });
+
+      // Handle verify button click
+      verifyOtpBtn.addEventListener('click', function() {
+        const otp = otpInput.value;
+
+        if (otp.length !== 4) {
+          errorDiv.textContent = 'Please enter the 4-digit code';
+          errorDiv.style.display = 'block';
+          return;
+        }
+
+        loadingDiv.style.display = 'block';
+        errorDiv.style.display = 'none';
+        otpInput.disabled = true;
+        verifyOtpBtn.disabled = true;
+
+        Homey.emit('otp_entered', otp)
+          .then(() => {
+            loadingDiv.style.display = 'none';
+          })
+          .catch((err) => {
+            loadingDiv.style.display = 'none';
+            errorDiv.textContent = err.message || 'Invalid OTP code. Please try again.';
+            errorDiv.style.display = 'block';
+            otpInput.disabled = false;
+            verifyOtpBtn.disabled = false;
+            otpInput.value = '';
+            otpInput.focus();
+          });
+      });
+
+      // Resend OTP
+      window.resendOtp = function() {
+        errorDiv.style.display = 'none';
+        otpInput.value = '';
+
+        Homey.emit('send_otp', phoneNumber)
+          .catch(err => {
+            errorDiv.textContent = err.message || 'Failed to resend OTP.';
+            errorDiv.style.display = 'block';
+          });
+
+        otpInput.focus();
+      };
+
+      // Focus on load
+      setTimeout(() => {
+        otpInput.focus();
+      }, 100);
+    })();
+  </script>
+</body>
+</html>

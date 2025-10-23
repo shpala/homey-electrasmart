@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .phone-form {
+      padding: 20px 0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    input[type="tel"] {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    input[type="tel"]:focus {
+      outline: none;
+      border-color: #00D7A3;
+    }
+
+    .help-text {
+      color: #666;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .error {
+      color: #ff0000;
+      font-size: 14px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .info-box {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+
+    .info-box p {
+      margin: 0;
+      color: #0369a1;
+      font-size: 14px;
+    }
+
+    .loading-indicator {
+      display: none;
+      color: #00D7A3;
+      font-size: 14px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .loading-indicator.show {
+      display: block;
+    }
+
+    .custom-button {
+      width: 100%;
+      padding: 14px;
+      background-color: #00D7A3;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+
+    .custom-button:hover:not(:disabled) {
+      background-color: #00c293;
+    }
+
+    .custom-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-form">
+    <div class="info-box">
+      <p>📱 Enter the phone number registered with your Electra Smart account. You'll receive an OTP code via SMS.</p>
+    </div>
+
+    <div class="form-group">
+      <label for="phone">Phone Number</label>
+      <input
+        type="tel"
+        id="phone"
+        placeholder="0524001234"
+        pattern="[0-9]{10}"
+        maxlength="10"
+        autocomplete="off"
+      />
+      <div class="help-text">10 digits, starting with 05 (e.g., 0524001234)</div>
+      <div class="loading-indicator" id="loading">Sending OTP code...</div>
+      <div class="error" id="error"></div>
+    </div>
+
+    <button id="sendOtpBtn" class="custom-button" disabled>Send OTP Code</button>
+  </div>
+
+  <script>
+    (function() {
+      const phoneInput = document.getElementById('phone');
+      const errorDiv = document.getElementById('error');
+      const loadingDiv = document.getElementById('loading');
+      const sendOtpBtn = document.getElementById('sendOtpBtn');
+
+      // Enable send button when valid phone is entered
+      phoneInput.addEventListener('input', function() {
+        const phone = this.value.replace(/\D/g, '');
+
+        if (phone.length === 10 && phone.startsWith('05')) {
+          errorDiv.style.display = 'none';
+          sendOtpBtn.disabled = false;
+        } else {
+          sendOtpBtn.disabled = true;
+        }
+      });
+
+      // Handle custom button click to send OTP
+      sendOtpBtn.addEventListener('click', function() {
+        const phone = phoneInput.value.replace(/\D/g, '');
+
+        if (phone.length !== 10 || !phone.startsWith('05')) {
+          errorDiv.textContent = 'Please enter a valid 10-digit phone number starting with 05';
+          errorDiv.style.display = 'block';
+          return;
+        }
+
+        errorDiv.style.display = 'none';
+        loadingDiv.classList.add('show');
+        sendOtpBtn.disabled = true;
+        phoneInput.disabled = true;
+
+        Homey.emit('send_otp', phone)
+          .then(() => {
+            loadingDiv.classList.remove('show');
+          })
+          .catch((err) => {
+            loadingDiv.classList.remove('show');
+            errorDiv.textContent = err.message || 'Failed to send OTP. Please try again.';
+            errorDiv.style.display = 'block';
+            sendOtpBtn.disabled = false;
+            phoneInput.disabled = false;
+          });
+      });
+
+      // Focus input on load
+      setTimeout(() => {
+        phoneInput.focus();
+      }, 100);
+    })();
+  </script>
+</body>
+</html>

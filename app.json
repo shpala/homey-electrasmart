@@ -1,0 +1,224 @@
+{
+  "id": "com.shpala.electra",
+  "version": "1.0.0",
+  "compatibility": ">=5.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Electra Smart AC"
+  },
+  "description": {
+    "en": "Control your Electra Smart air conditioner"
+  },
+  "category": [
+    "climate"
+  ],
+  "permissions": [],
+  "brandColor": "#4A90E2",
+  "images": {
+    "small": "./assets/images/small.jpg",
+    "large": "./assets/images/large.jpg",
+    "xlarge": "./assets/images/xlarge.jpg"
+  },
+  "author": {
+    "name": "Pavel Ferencz",
+    "email": "shpala@gmail.com"
+  },
+  "contributors": {
+    "developers": []
+  },
+  "contributing": {
+    "donate": {
+      "paypal": {
+        "username": "shpala@gmail.com"
+      }
+    }
+  },
+  "homeyCommunityTopicId": 144705,
+  "support": "mailto:shpala@gmail.com",
+  "capabilities": {
+    "ac_mode": {
+      "type": "enum",
+      "title": {
+        "en": "AC Mode"
+      },
+      "desc": {
+        "en": "Air conditioner operating mode"
+      },
+      "values": [
+        {
+          "id": "COOL",
+          "title": {
+            "en": "Cool"
+          }
+        },
+        {
+          "id": "HEAT",
+          "title": {
+            "en": "Heat"
+          }
+        },
+        {
+          "id": "FAN",
+          "title": {
+            "en": "Fan"
+          }
+        },
+        {
+          "id": "DRY",
+          "title": {
+            "en": "Dry"
+          }
+        },
+        {
+          "id": "AUTO",
+          "title": {
+            "en": "Auto"
+          }
+        },
+        {
+          "id": "STBY",
+          "title": {
+            "en": "Standby"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker"
+    },
+    "fan_speed": {
+      "type": "enum",
+      "title": {
+        "en": "Fan Speed"
+      },
+      "desc": {
+        "en": "Fan speed setting"
+      },
+      "values": [
+        {
+          "id": "LOW",
+          "title": {
+            "en": "Low"
+          }
+        },
+        {
+          "id": "MED",
+          "title": {
+            "en": "Medium"
+          }
+        },
+        {
+          "id": "HIGH",
+          "title": {
+            "en": "High"
+          }
+        },
+        {
+          "id": "AUTO",
+          "title": {
+            "en": "Auto"
+          }
+        }
+      ],
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker"
+    }
+  },
+  "drivers": [
+    {
+      "id": "electra-ac",
+      "name": {
+        "en": "Electra Smart AC"
+      },
+      "class": "thermostat",
+      "capabilities": [
+        "onoff",
+        "target_temperature",
+        "measure_temperature",
+        "ac_mode",
+        "fan_speed"
+      ],
+      "images": {
+        "small": "drivers/electra-ac/assets/images/small.png",
+        "large": "drivers/electra-ac/assets/images/large.png",
+        "xlarge": "drivers/electra-ac/assets/images/xlarge.png"
+      },
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "min": 16,
+          "max": 30,
+          "step": 1,
+          "decimals": 0,
+          "units": {
+            "en": "°C"
+          }
+        }
+      },
+      "energy": {
+        "approximation": {
+          "usageConstant": 1000
+        }
+      },
+      "pair": [
+        {
+          "id": "auth_method",
+          "navigation": {
+            "next": "phone_number"
+          }
+        },
+        {
+          "id": "phone_number",
+          "navigation": {
+            "prev": "auth_method"
+          }
+        },
+        {
+          "id": "otp_code",
+          "navigation": {
+            "prev": "phone_number"
+          }
+        },
+        {
+          "id": "login_credentials",
+          "template": "login_credentials",
+          "navigation": {
+            "prev": "auth_method",
+            "next": "list_devices"
+          },
+          "options": {
+            "title": {
+              "en": "Electra Smart Credentials"
+            },
+            "usernameLabel": {
+              "en": "IMEI"
+            },
+            "usernamePlaceholder": {
+              "en": "2b950000xxxxxxxx"
+            },
+            "passwordLabel": {
+              "en": "Token"
+            },
+            "passwordPlaceholder": {
+              "en": "Your authentication token"
+            }
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ]
+    }
+  ]
+}

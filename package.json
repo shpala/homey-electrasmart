@@ -1,0 +1,31 @@
+{
+  "name": "com.shpala.electra",
+  "version": "1.0.0",
+  "description": "Control your Electra Smart air conditioner",
+  "main": "app.js",
+  "dependencies": {
+    "homey": "^3.0.0",
+    "node-fetch": "^2.6.7"
+  },
+  "devDependencies": {
+    "homey": "^3.0.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "electra",
+    "air conditioner",
+    "hvac",
+    "smart home"
+  ],
+  "author": "Pavel Ferencz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shpala/ElectraSmart"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

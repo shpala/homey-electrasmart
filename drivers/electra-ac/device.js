@@ -88,7 +88,18 @@ class ElectraACDevice extends Homey.Device {
           await this.setCapabilityValue('measure_temperature', status.currentTemperature);
         }
 
-        this.setAvailable();
+        // A successful API call only proves the Electra cloud answered. If the
+        // AC itself has stopped reporting, the cloud keeps serving the last
+        // snapshot it uploaded, so the values above are stale and any command
+        // we send is queued but never delivered.
+        const liveness = this.electraDevice.getLiveness();
+        if (liveness.stale) {
+          const staleMinutes = Math.round(liveness.staleForMs / 60000);
+          this.log(`AC has not reported to the Electra cloud for ${staleMinutes} min`);
+          this.setUnavailable(`AC is not reporting to the Electra cloud (last update ${staleMinutes} min ago). Check the unit's Wi-Fi connection.`);
+        } else {
+          this.setAvailable();
+        }
       }
     } catch (error) {
       this.error('Failed to update status:', error);
